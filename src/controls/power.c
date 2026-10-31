@@ -37,9 +37,14 @@ int er_rtc_path(char *path, size_t size, const char *attribute)
         char name[64];
         if (er_read_line(clocks.gl_pathv[i], name, sizeof(name)))
             continue;
-        /* MAX77696 alarm0 also serves firmware hibernation; pmic_rtc is
-         * the wake-capable external clock on older i.MX/Netronix hardware. */
-        int candidate = !strcmp(name, "max77696-rtc.1") ? 2 : !strcmp(name, "pmic_rtc") ? 1 : 0;
+        /* Prefer the Kindle PMIC alarm over the i.MX SNVS clock. MAX77696
+         * alarm0 also serves firmware hibernation; pmic_rtc is the wake-capable
+         * external clock on older i.MX/Netronix hardware. */
+        int candidate = 0;
+        if (!strcmp(name, "max77696-rtc.1") || !strcmp(name, "bd7181x-rtc"))
+            candidate = 2;
+        else if (!strcmp(name, "pmic_rtc"))
+            candidate = 1;
         if (candidate > priority) {
             selected = clocks.gl_pathv[i];
             priority = candidate;
