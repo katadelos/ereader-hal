@@ -20,13 +20,20 @@ session does not keep the CPU awake: release any awake lease before calling
 while it owns display retention. Keep the owning handle in the supervisor so a
 UI crash cannot leave the screensaver policy changed.
 
-Timed suspend selects the enabled wake-capable RTC, refuses an existing alarm,
+Timed suspend selects the wake-capable RTC driver, uses its standard alarm
+ioctls, refuses an existing alarm,
 and confirms the kernel completed a suspend cycle. Freeze uses the kernel's
 suspend-success counter because its monotonic clock can keep ticking;
-`get_last_sleep_ms()` reports the complete suspend call's BOOTTIME duration,
+`get_last_sleep_ms()` reports the complete suspend call's kernel uptime duration,
 including device entry and resume. `get_last_wake()` records the wake cause,
-including RTC and power-button interrupts multiplexed through a PMIC parent. An active USB or other kernel wake source is
-reported as a suspend blocker; the HAL does not disable it on the caller's behalf.
+including RTC and power-button interrupts multiplexed through a PMIC parent.
+Active USB and other kernel wake sources are reported as suspend blockers.
+Kobo radios that cannot keep SDIO power during suspend are temporarily powered
+down and restored after the attempt.
+`get_last_sleep_gap_ms()` reports the part of a confirmed cycle excluded from
+CLOCK_MONOTONIC, so applications can preserve deadlines on both mem and freeze
+kernels. Older kernels use their RTC-measured suspend total or the RTC itself
+with one-second precision.
 
 ## What you can do
 

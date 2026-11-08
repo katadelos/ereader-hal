@@ -89,7 +89,8 @@ that sleeps can lose its network connection.
 | `ereader-hal wake-reason` | Read the available wake reason and IRQ information. |
 | `ereader-hal cancel-wake` | Cancel the RTC alarm, including one set by another application. |
 
-Timed operations accept 1–86400 seconds. An existing RTC alarm is not replaced.
+Timed operations accept up to the `rtc-wake` capability maximum (86400 seconds,
+or 65535 for Netronix countdown RTCs). An existing RTC alarm is not replaced.
 Another wake source can resume the device before a timed suspend expires.
 HAL inhibitors do not control independent firmware sleep decisions; system
 inhibitors depend on the kernel's wake-lock interface.
