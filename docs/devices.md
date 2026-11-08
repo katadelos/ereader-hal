@@ -9,6 +9,10 @@ models, including regional and storage variants identified by model codes.
 Pre-Kindle-4 models are outside its scope. Use `ereader-hal models` for the
 exact names in your installed release.
 
+The newer MediaTek profiles include Basic 7 (2026, `56U`), Paperwhite 7
+(`5R1`), and Colorsoft 2 (`5R6`). Scribe and Scribe 2024 also accept the
+`eink-emulator` default model codes `2WS` and `3XE`, respectively.
+
 Catalogue information describes hardware and firmware facts. Runtime control
 support is narrower and depends on the firmware interfaces available to the HAL.
 A listed model is not a claim that every feature has been tested or implemented.
@@ -87,3 +91,8 @@ HAL tables are in [kindle.c](../src/profiles/kindle.c) and
 KOReader and FBInk are separate projects. The HAL does not install either of
 them, and this attribution does not imply that KOReader uses this HAL.
 Their code and assets retain their own license terms.
+
+The additional MediaTek Kindle identities and hardware facts follow
+`eink-emulator`'s `qemu/hw/arm/kindle-idme.c`, `mt8110-bellatrix.c`, and
+`mt8113-bellatrix4.c`. These profiles use the existing Kindle MediaTek bindings;
+capability availability is checked against the running firmware.
