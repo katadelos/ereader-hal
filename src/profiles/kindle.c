@@ -328,7 +328,7 @@ const struct er_profile er_kindle_devices[] = {
 
     {
         .name = "Kindle Scribe",
-        .codes = "27J 2BL 263 227 2BM 23L 23M 270",
+        .codes = "27J 2BL 263 227 2BM 23L 23M 270 2WS",
         .vendor = ER_KINDLE,
         .display_driver = ER_KINDLE_MTK,
 
@@ -351,7 +351,7 @@ const struct er_profile er_kindle_devices[] = {
 
     {
         .name = "Kindle Scribe 2024",
-        .codes = "3V0 3V1 3X5 3UV 3X4 3X3 41E 410",
+        .codes = "3V0 3V1 3X5 3UV 3X4 3X3 41E 410 3XE",
         .vendor = ER_KINDLE,
         .display_driver = ER_KINDLE_MTK,
 
