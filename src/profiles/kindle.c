@@ -481,6 +481,68 @@ const struct er_profile er_kindle_devices[] = {
         .battery_status = "/sys/class/power_supply/bd71827_bat/status",
         .charging = "/sys/class/power_supply/bd71827_bat/charging",
     },
+
+    {
+        .name = "Kindle Basic 2026 (KT7)",
+        .codes = "56U",
+        .vendor = ER_KINDLE,
+        .display_driver = ER_KINDLE_MTK,
+
+        .capabilities = KINDLE_LIGHT_CAPS | ER_COVER,
+        .dpi = 300,
+        .light_off = true,
+        .features.multitouch = true,
+        .features.native_light_off = true,
+
+        .rotation_map = {1, 2, 3, 0},
+
+        .battery_capacity = "/sys/class/power_supply/bd71827_bat/capacity",
+        .battery_status = "/sys/class/power_supply/bd71827_bat/status",
+        .charging = "/sys/class/power_supply/bd71827_bat/charging",
+    },
+
+    {
+        .name = "Kindle Paperwhite 7",
+        .codes = "5R1",
+        .vendor = ER_KINDLE,
+        .display_driver = ER_KINDLE_MTK,
+
+        .capabilities = KINDLE_LIGHT_CAPS | ER_WARMTH | ER_AUTO_BRIGHTNESS | ER_COVER,
+        .dpi = 300,
+        .light_off = true,
+        .features.multitouch = true,
+        .features.light_sensor = true,
+        .features.natural_light_mixer = true,
+        .features.native_light_off = true,
+
+        .rotation_map = {1, 2, 3, 0},
+
+        .battery_capacity = "/sys/class/power_supply/bd71827_bat/capacity",
+        .battery_status = "/sys/class/power_supply/bd71827_bat/status",
+        .charging = "/sys/class/power_supply/bd71827_bat/charging",
+    },
+
+    {
+        .name = "Kindle Colorsoft 2",
+        .codes = "5R6",
+        .vendor = ER_KINDLE,
+        .display_driver = ER_KINDLE_MTK,
+
+        .capabilities = KINDLE_LIGHT_CAPS | ER_WARMTH | ER_AUTO_BRIGHTNESS | ER_COVER,
+        .dpi = 300,
+        .color = true,
+        .light_off = true,
+        .features.multitouch = true,
+        .features.light_sensor = true,
+        .features.natural_light_mixer = true,
+        .features.native_light_off = true,
+
+        .rotation_map = {1, 2, 3, 0},
+
+        .battery_capacity = "/sys/class/power_supply/bd71827_bat/capacity",
+        .battery_status = "/sys/class/power_supply/bd71827_bat/status",
+        .charging = "/sys/class/power_supply/bd71827_bat/charging",
+    },
 };
 
 const size_t er_kindle_device_count = sizeof(er_kindle_devices) / sizeof(er_kindle_devices[0]);
