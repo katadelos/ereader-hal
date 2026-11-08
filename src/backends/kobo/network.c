@@ -15,13 +15,13 @@
 
 static int open_network(const er_device *d, struct er_wpa *wpa)
 {
-    int result = er_wpa_open(d, wpa);
-    if (result == -ENOENT || result == -ECONNREFUSED) {
-        bool enabled;
-        if (!er_kobo_wifi_get(d, &enabled) && !enabled)
-            return -EAGAIN;
-    }
-    return result;
+    bool enabled;
+    int result = er_kobo_wifi_get(d, &enabled);
+    if (result)
+        return result;
+    if (!enabled)
+        return -EAGAIN;
+    return er_wpa_open(d, wpa);
 }
 
 static int network_id(const char *id)

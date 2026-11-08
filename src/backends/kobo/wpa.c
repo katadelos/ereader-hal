@@ -16,33 +16,16 @@
 
 static int socket_path(const er_device *d, struct er_wpa *wpa, struct sockaddr_un *address)
 {
-    glob_t paths = {0};
-    int result = glob("/var/run/wpa_supplicant/*", 0, NULL, &paths);
-    if (result) {
-        globfree(&paths);
-        return result == GLOB_NOMATCH ? -ENOENT : -EIO;
-    }
-    char selected[16] = "";
-    for (size_t i = 0; i < paths.gl_pathc; ++i) {
-        const char *name = strrchr(paths.gl_pathv[i], '/') + 1;
-        struct stat info;
-        size_t length = strlen(name);
-        if (length >= sizeof(selected) || !strcmp(name, "global"))
-            continue;
-        if (lstat(paths.gl_pathv[i], &info) || !S_ISSOCK(info.st_mode))
-            continue;
-        if (!selected[0] || !strcmp(name, d->wifi_interface))
-            memcpy(selected, name, length + 1);
-        if (!strcmp(selected, d->wifi_interface))
-            break;
-    }
-    globfree(&paths);
-    if (!selected[0])
-        return -ENOENT;
-    snprintf(wpa->interface, sizeof(wpa->interface), "%s", selected);
+    if (!d->wifi_interface[0])
+        return -ENODEV;
+    snprintf(wpa->interface, sizeof(wpa->interface), "%s", d->wifi_interface);
     address->sun_family = AF_UNIX;
-    snprintf(address->sun_path, sizeof(address->sun_path), "/var/run/wpa_supplicant/%s", selected);
-    return 0;
+    snprintf(
+        address->sun_path, sizeof(address->sun_path), "/var/run/wpa_supplicant/%s", wpa->interface);
+    struct stat info;
+    if (lstat(address->sun_path, &info))
+        return -errno;
+    return S_ISSOCK(info.st_mode) ? 0 : -ENOTSOCK;
 }
 
 int er_wpa_open(const er_device *d, struct er_wpa *wpa)
