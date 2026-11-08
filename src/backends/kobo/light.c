@@ -135,8 +135,12 @@ int er_kobo_light_probe(const er_device *d, enum er_capability capability)
         }
         return 0;
     }
-    const char *path = capability == ER_WARMTH ? d->warmth_path : KOBO_LIGHT;
-    return access(path, R_OK | W_OK) ? -errno : 0;
+    if (capability == ER_WARMTH)
+        return access(d->warmth_path, R_OK | W_OK) ? -errno : 0;
+    if (access(KOBO_LIGHT, W_OK))
+        return -errno;
+    int brightness;
+    return er_get_brightness(d, &brightness);
 }
 
 int er_kobo_light_get(const er_device *d, int *brightness, int *warmth)

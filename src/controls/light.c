@@ -5,6 +5,7 @@
 #include <errno.h>
 #include <stdio.h>
 #define KOBO_LIGHT "/sys/class/backlight/mxc_msp430.0/brightness"
+#define KOBO_LIGHT_ACTUAL "/sys/class/backlight/mxc_msp430.0/actual_brightness"
 #define POWERD "com.lab126.powerd"
 
 int er_set_brightness_provider(er_device *d, er_brightness_reader reader,
@@ -41,7 +42,9 @@ int er_get_brightness(const er_device *d, int *percent)
         int warmth;
         return er_kobo_light_get(d, percent, &warmth);
     }
-    result = d->vendor == ER_KOBO ? er_read_int(KOBO_LIGHT, &raw)
+    /* NTX ioctl writes update the driver level without updating the backlight
+     * core's brightness property. actual_brightness reads that shared level. */
+    result = d->vendor == ER_KOBO ? er_read_int(KOBO_LIGHT_ACTUAL, &raw)
                                   : er_kindle_get(POWERD, "flIntensity", &raw);
     if (result)
         return result;
