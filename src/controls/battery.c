@@ -16,7 +16,14 @@ int er_get_battery(const er_device *d, struct er_battery *battery)
         return result;
     struct er_battery value = {0, ER_CHARGE_UNKNOWN};
     char text[64];
-    result = er_read_int(d->battery_capacity, &value.percent);
+    result = er_read_line(d->battery_capacity, text, sizeof(text));
+    if (!result) {
+        /* Lab126's yoshi_battery capacity includes a percent suffix. */
+        size_t length = strlen(text);
+        if (length && text[length - 1] == '%')
+            text[length - 1] = '\0';
+        result = er_parse_int(text, &value.percent);
+    }
     if (result)
         return result;
     if (value.percent < 0 || value.percent > 100)
