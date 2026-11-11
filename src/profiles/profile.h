@@ -54,6 +54,7 @@ struct er_profile {
     unsigned rotation_map[4]; /* Native -> canonical quarter turns. */
     enum er_rotation_quirk rotation_quirk;
     const char *battery_capacity, *battery_status, *charging;
+    const char *usb_connected;
     const char *warmth_path, *light_off_path;
     const char *light_channels[3]; /* White, red, optional green. */
     bool warmth_inverted;

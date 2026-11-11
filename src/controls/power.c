@@ -466,8 +466,32 @@ static int awake_blocker(const er_device *d, char *reason, size_t size)
     return 0;
 }
 
+/* Legacy Kindle kernels do not expose wakeup_sources. The charger reports
+ * cable presence even when the battery is full and charging has stopped. */
+static int usb_suspend_blocker(const er_device *d, char *reason, size_t size)
+{
+    if (!d->profile->usb_connected)
+        return 0;
+    int connected;
+    int result = er_read_int(d->profile->usb_connected, &connected);
+    if (!result && connected != 0 && connected != 1)
+        result = -EIO;
+    if (result) {
+        snprintf(reason, size, "Cannot determine USB connection state: %s", strerror(-result));
+        return result;
+    }
+    if (connected) {
+        snprintf(reason, size, "USB is connected");
+        return -EBUSY;
+    }
+    return 0;
+}
+
 int er_suspend_blocker(const er_device *d, char *reason, size_t size)
 {
+    int usb = usb_suspend_blocker(d, reason, size);
+    if (usb)
+        return usb;
     if (!strcmp(d->info.suspend_mode, "freeze")) {
         uint64_t count;
         int result = suspend_success_count(&count);
@@ -772,6 +796,10 @@ static int suspend_device(er_device *d, unsigned seconds)
      * enter sleep after its wake interrupt has already occurred. */
     if (!result && seconds && armed <= rtc_before_time)
         result = -ETIMEDOUT;
+    if (result)
+        goto done;
+    /* USB may have arrived while the alarm and lifecycle callback were prepared. */
+    result = usb_suspend_blocker(d, reason, sizeof(reason));
     if (result)
         goto done;
     result = er_write_text("/sys/power/state", d->info.suspend_mode);
