@@ -222,6 +222,7 @@ const struct er_profile er_kindle_devices[] = {
         .battery_capacity = "/sys/class/power_supply/bd7181x_bat/capacity",
         .battery_status = "/sys/class/power_supply/bd7181x_bat/status",
         .charging = "/sys/class/power_supply/bd7181x_bat/charging",
+        .usb_connected = "/sys/class/power_supply/imx6_usb_charger/online",
     },
 
     {
