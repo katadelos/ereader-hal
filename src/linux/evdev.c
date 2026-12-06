@@ -19,6 +19,8 @@
 /* Linux UAPI values absent from the K4-era toolchain headers. */
 #define ER_ABS_MT_SLOT 0x2f
 #define ER_EVIOCGMTSLOTS(length) _IOC(_IOC_READ, 'E', 0x0a, length)
+#define ER_EVIOCGPROP(length) _IOC(_IOC_READ, 'E', 0x09, length)
+#define ER_INPUT_PROP_DIRECT 0x01
 #define ER_SYN_DROPPED 3
 #define ER_KEY_KEYBOARD 0x176
 
@@ -27,6 +29,15 @@ static void restore_slots(struct er_input *input);
 static bool bit_set(const unsigned char *bits, unsigned code)
 {
     return (bits[code / 8] & (1u << (code % 8))) != 0;
+}
+
+/* Slot-based touchscreens can report contacts without BTN_TOUCH. */
+static bool has_direct_touch_slots(int fd, const unsigned char *axes)
+{
+    unsigned char properties = 0;
+    return bit_set(axes, ER_ABS_MT_SLOT) && bit_set(axes, ABS_MT_TRACKING_ID) &&
+           ioctl(fd, ER_EVIOCGPROP(sizeof(properties)), &properties) >= 0 &&
+           bit_set(&properties, ER_INPUT_PROP_DIRECT);
 }
 
 static const struct {
@@ -164,10 +175,13 @@ int er_input_open(er_device *d)
         unsigned char axes[(ABS_CNT + 7) / 8] = {0}, keys[(KEY_CNT + 7) / 8] = {0};
         ioctl(fd, EVIOCGBIT(EV_ABS, sizeof(axes)), axes);
         ioctl(fd, EVIOCGBIT(EV_KEY, sizeof(keys)), keys);
+        bool multitouch = bit_set(axes, ABS_MT_POSITION_X) && bit_set(axes, ABS_MT_POSITION_Y);
+        bool has_touch_key = bit_set(keys, BTN_TOUCH);
+        bool single_touch = has_touch_key && bit_set(axes, ABS_X) && bit_set(axes, ABS_Y) &&
+                            !bit_set(keys, BTN_TOOL_PEN);
         bool is_touch = d->info.panel_width > 0 && d->info.panel_height > 0 &&
-                        bit_set(keys, BTN_TOUCH) &&
-                        (bit_set(axes, ABS_MT_POSITION_X) ||
-                         (bit_set(axes, ABS_X) && !bit_set(keys, BTN_TOOL_PEN)));
+                        (multitouch ? has_touch_key || has_direct_touch_slots(fd, axes)
+                                    : single_touch);
         bool is_keys = bit_set(keys, KEY_POWER) || bit_set(keys, KEY_F23) ||
                        bit_set(keys, KEY_F24) || bit_set(keys, KEY_PAGEUP) ||
                        bit_set(keys, KEY_PAGEDOWN) || bit_set(keys, KEY_HOME) ||
@@ -204,7 +218,7 @@ int er_input_open(er_device *d)
             input->grabbed = true;
         }
         input->touch = is_touch;
-        input->single = !bit_set(axes, ABS_MT_POSITION_X);
+        input->single = !multitouch;
         snprintf(input->path, sizeof(input->path), "%s", paths.gl_pathv[i]);
         if (input->touch) {
             int x_code = input->single ? ABS_X : ABS_MT_POSITION_X;
