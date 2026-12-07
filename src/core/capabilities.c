@@ -246,6 +246,8 @@ int er_get_capability(er_device *d, enum er_capability cap, struct er_capability
         result = er_rtc_probe(d);
         if (result == -EBUSY)
             snprintf(info->reason, sizeof(info->reason), "An RTC alarm is already armed or owned");
+        else if (result == -ENOTUNIQ)
+            snprintf(info->reason, sizeof(info->reason), "Cannot distinguish between wake RTCs");
         break;
     case ER_SUSPEND:
         if (!strcmp(d->info.suspend_mode, "none"))

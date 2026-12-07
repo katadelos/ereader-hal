@@ -41,7 +41,8 @@ int er_rtc_path(char *path, size_t size, const char *attribute)
          * alarm0 also serves firmware hibernation; pmic_rtc is the wake-capable
          * external clock on older i.MX/Netronix hardware. */
         int candidate = 0;
-        if (!strcmp(name, "max77696-rtc.1") || !strcmp(name, "bd7181x-rtc"))
+        if (!strcmp(name, "max77696-rtc.1") || !strcmp(name, "bd7181x-rtc") ||
+            !strcmp(name, "bd71827-rtc"))
             candidate = 2;
         else if (!strcmp(name, "pmic_rtc"))
             candidate = 1;
@@ -54,7 +55,7 @@ int er_rtc_path(char *path, size_t size, const char *attribute)
         }
     }
     if (ambiguous)
-        result = -EBUSY;
+        result = -ENOTUNIQ;
     else if (selected) {
         size_t prefix = strlen(selected) - strlen("name");
         int length = snprintf(path, size, "%.*s%s", (int)prefix, selected, attribute);
