@@ -474,6 +474,9 @@ static int usb_suspend_blocker(const er_device *d, char *reason, size_t size)
         return 0;
     int connected;
     int result = er_read_int(d->profile->usb_connected, &connected);
+    /* Aplite removes "connected" on unplug. Its "charging" attribute stays readable. */
+    if (result == -ENOENT && d->profile->usb_connected_removed_on_unplug)
+        result = er_read_int(d->profile->charging, &connected);
     if (!result && connected != 0 && connected != 1)
         result = -EIO;
     if (result) {

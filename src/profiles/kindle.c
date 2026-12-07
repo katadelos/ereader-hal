@@ -60,6 +60,7 @@ const struct er_profile er_kindle_devices[] = {
         .battery_capacity = "/sys/devices/system/yoshi_battery/yoshi_battery0/battery_capacity",
         .charging = "/sys/devices/platform/aplite_charger.0/charging",
         .usb_connected = "/sys/devices/platform/aplite_charger.0/connected",
+        .usb_connected_removed_on_unplug = true,
 
         .light_off_path = "/sys/devices/system/fl_tps6116x/fl_tps6116x0/fl_intensity",
     },
