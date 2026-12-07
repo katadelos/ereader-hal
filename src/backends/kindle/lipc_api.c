@@ -2,7 +2,25 @@
 #include "lipc_api.h"
 #include <dlfcn.h>
 #include <errno.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+
+static pthread_mutex_t open_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void trace_error(const char *operation, const char *source, const char *property, int code)
+{
+    if (getenv("EREADER_HAL_TRACE_LIPC"))
+        fprintf(stderr,
+                "HAL pid=%ld %s %s.%s failed (code=%d)\n",
+                (long)getpid(),
+                operation,
+                source,
+                property,
+                code);
+}
 
 int er_lipc_error(int code)
 {
@@ -83,8 +101,13 @@ int er_lipc_open(struct er_lipc *api, bool hashes)
         LOAD(access_hash, "LipcAccessHasharrayProperty");
     }
 #undef LOAD
+    /* LipcOpenNoName temporarily enables unnamed clients process-wide. */
+    pthread_mutex_lock(&open_lock);
     api->handle = api->open();
+    pthread_mutex_unlock(&open_lock);
     if (!api->handle) {
+        if (getenv("EREADER_HAL_TRACE_LIPC"))
+            fprintf(stderr, "HAL pid=%ld LipcOpenNoName returned NULL\n", (long)getpid());
         er_lipc_close(api);
         return -ENETDOWN;
     }
@@ -95,22 +118,30 @@ int er_kindle_get(const char *source, const char *property, int *value)
 {
     struct er_lipc api;
     int result = er_lipc_open(&api, false);
-    if (!result) {
-        result = er_lipc_error(api.get_int(api.handle, source, property, value));
-        er_lipc_close(&api);
+    if (result) {
+        trace_error("open for LipcGetIntProperty", source, property, result);
+        return result;
     }
-    return result;
+    int code = api.get_int(api.handle, source, property, value);
+    if (code)
+        trace_error("LipcGetIntProperty", source, property, code);
+    er_lipc_close(&api);
+    return er_lipc_error(code);
 }
 
 int er_kindle_set(const char *source, const char *property, int value)
 {
     struct er_lipc api;
     int result = er_lipc_open(&api, false);
-    if (!result) {
-        result = er_lipc_error(api.set_int(api.handle, source, property, value));
-        er_lipc_close(&api);
+    if (result) {
+        trace_error("open for LipcSetIntProperty", source, property, result);
+        return result;
     }
-    return result;
+    int code = api.set_int(api.handle, source, property, value);
+    if (code)
+        trace_error("LipcSetIntProperty", source, property, code);
+    er_lipc_close(&api);
+    return er_lipc_error(code);
 }
 
 int er_lipc_read_hash(struct er_lipc *api, const char *service, const char *property, void **output)
